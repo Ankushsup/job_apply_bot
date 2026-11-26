@@ -15,6 +15,32 @@ const DASHBOARD_USER = process.env.DASHBOARD_USER;
 const DASHBOARD_PASS = process.env.DASHBOARD_PASS;
 const API_SECRET_TOKEN = process.env.API_SECRET_TOKEN;
 
+function escapeHtml(value = '') {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function encodeDataAttribute(value = '') {
+  try {
+    return encodeURIComponent(String(value));
+  } catch {
+    return '';
+  }
+}
+
+function safeHttpUrl(value = '') {
+  try {
+    const url = new URL(String(value));
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 function isAuthenticated(req) {
   // If no credentials configured in .env, allow (backward-compatible)
   if (!DASHBOARD_USER && !DASHBOARD_PASS && !API_SECRET_TOKEN) return true;
@@ -247,8 +273,8 @@ const server = http.createServer((req, res) => {
   const portalItems = list.filter(i => i.target && i.target.startsWith('http'));
 
   const bouncedRowsHtml = bouncedList.map((email) => `
-    <tr class="job-row" data-search="${email.toLowerCase()}">
-      <td style="padding:14px 16px;font-weight:700;color:#dc2626;">${email}</td>
+    <tr class="job-row" data-search="${escapeHtml(String(email).toLowerCase())}">
+      <td style="padding:14px 16px;font-weight:700;color:#dc2626;">${escapeHtml(email)}</td>
       <td style="padding:14px 16px;color:#64748b;font-size:13px;">Permanent 550 Mailbox Dead / Bounced</td>
       <td style="padding:14px 16px;"><span class="badge" style="background:#fee2e2;color:#b91c1c;">Gmail Trash / Mailer-Daemon</span></td>
       <td style="padding:14px 16px;"><span class="badge" style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;">🛡️ Blocked Permanently</span></td>
@@ -258,24 +284,26 @@ const server = http.createServer((req, res) => {
   // Metrics HTML
   const cardsHtml = Object.entries(breakdown).map(([k, v]) => `
     <div class="metric-card">
-      <div class="metric-label">${k}</div>
-      <div class="metric-val">${v}</div>
+      <div class="metric-label">${escapeHtml(k)}</div>
+      <div class="metric-val">${escapeHtml(v)}</div>
     </div>
   `).join('');
 
   // Clean Freelance Rows
   const freelanceRowsHtml = freelanceGigs.map((gig) => {
-    const safeProposal = encodeURIComponent(gig.proposal || '');
+    const safeProposal = encodeDataAttribute(gig.proposal || '');
+    const safeGigUrl = safeHttpUrl(gig.url);
+    const searchText = `${gig.company || ''} ${gig.title || ''} ${gig.source || ''} ${gig.rate || ''}`.toLowerCase();
     return `
-      <tr class="job-row" data-search="${(gig.company + ' ' + gig.title + ' ' + gig.source + ' ' + gig.rate).toLowerCase()}">
-        <td style="padding:14px 16px;font-weight:700;color:#0f172a;">${gig.company || 'Remote Client'}</td>
-        <td style="padding:14px 16px;color:#1e293b;font-weight:600;">${gig.title || 'Backend Engineer'}</td>
-        <td style="padding:14px 16px;"><span class="badge badge-amber">${gig.source}</span></td>
-        <td style="padding:14px 16px;font-weight:800;color:#059669;font-size:13.5px;">${gig.rate || 'Competitive'}</td>
+      <tr class="job-row" data-search="${escapeHtml(searchText)}">
+        <td style="padding:14px 16px;font-weight:700;color:#0f172a;">${escapeHtml(gig.company || 'Remote Client')}</td>
+        <td style="padding:14px 16px;color:#1e293b;font-weight:600;">${escapeHtml(gig.title || 'Backend Engineer')}</td>
+        <td style="padding:14px 16px;"><span class="badge badge-amber">${escapeHtml(gig.source || '')}</span></td>
+        <td style="padding:14px 16px;font-weight:800;color:#059669;font-size:13.5px;">${escapeHtml(gig.rate || 'Competitive')}</td>
         <td style="padding:14px 16px;">
           <div style="display:flex;gap:8px;align-items:center;">
             <button class="btn-copy-proposal" data-proposal="${safeProposal}" title="Copy tailored proposal to clipboard">📋 Copy Proposal</button>
-            <a href="${gig.url}" target="_blank" class="btn-link">Open Gig ↗</a>
+            ${safeGigUrl ? `<a href="${escapeHtml(safeGigUrl)}" target="_blank" rel="noopener noreferrer" class="btn-link">Open Gig ↗</a>` : ''}
           </div>
         </td>
       </tr>
@@ -286,14 +314,14 @@ const server = http.createServer((req, res) => {
   const interviewCardsHtml = prepCards.slice(0, 6).map(card => `
     <div class="prep-card">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:10px;">
-        <strong style="color:#0f172a;font-size:16px;">${card.company}</strong>
-        <span class="badge badge-blue">${card.title}</span>
+        <strong style="color:#0f172a;font-size:16px;">${escapeHtml(card.company || '')}</strong>
+        <span class="badge badge-blue">${escapeHtml(card.title || '')}</span>
       </div>
       <div style="margin-top:12px;">
         ${(card.questions || []).map((q, i) => `
           <div style="margin-top:10px;background:#f8fafc;padding:10px 14px;border-radius:8px;border-left:3px solid #3b82f6;">
-            <div style="font-weight:700;color:#1e293b;font-size:13px;">Q${i+1}: ${q.question}</div>
-            <div style="color:#059669;margin-top:4px;font-size:12.5px;font-weight:500;">💡 Strategy: ${q.tip}</div>
+            <div style="font-weight:700;color:#1e293b;font-size:13px;">Q${i+1}: ${escapeHtml(q.question || '')}</div>
+            <div style="color:#059669;margin-top:4px;font-size:12.5px;font-weight:500;">💡 Strategy: ${escapeHtml(q.tip || '')}</div>
           </div>
         `).join('')}
       </div>
@@ -331,10 +359,10 @@ const server = http.createServer((req, res) => {
     if (cleanCompany.toLowerCase().startsWith("i'm ") || cleanCompany.includes("http://") || cleanCompany.includes("https://")) {
       cleanCompany = "Startup / Founder";
     }
-    const safeUrl = encodeURIComponent(item.target || '');
-    const safeComp = encodeURIComponent(cleanCompany);
-    const safeTitle = encodeURIComponent(item.title || 'Backend Engineer');
-    const safeCover = encodeURIComponent(item.coverLetter || '');
+    const safeUrl = encodeDataAttribute(safeHttpUrl(item.target));
+    const safeComp = encodeDataAttribute(cleanCompany);
+    const safeTitle = encodeDataAttribute(item.title || 'Backend Engineer');
+    const safeCover = encodeDataAttribute(item.coverLetter || '');
     let domain = '';
     try { domain = new URL(item.target).hostname.replace('www.', ''); } catch {}
 
@@ -352,20 +380,20 @@ const server = http.createServer((req, res) => {
       : 'Discovered';
 
     return `
-      <div class="apply-card" data-search="${(cleanCompany + ' ' + (item.title || '') + ' ' + (item.source || '') + ' ' + domain).toLowerCase()}">
+      <div class="apply-card" data-search="${escapeHtml((cleanCompany + ' ' + (item.title || '') + ' ' + (item.source || '') + ' ' + domain).toLowerCase())}">
         <div class="apply-card-header">
           <div style="font-weight:700;color:#0f172a;font-size:15px;display:flex;align-items:center;gap:6px;">
-            <span>🏢</span> ${cleanCompany}
+            <span>🏢</span> ${escapeHtml(cleanCompany)}
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-            <span class="badge ${badgeClass}">${item.source || item.method || 'Career Portal'}</span>
+            <span class="badge ${badgeClass}">${escapeHtml(item.source || item.method || 'Career Portal')}</span>
             <span class="badge" style="${chance.badgeStyle}" title="Calculated interview probability based on stack match & outreach channel">${chance.stars} ${chance.label} (${chance.score}%)</span>
           </div>
         </div>
-        <div class="apply-card-title">${item.title || 'Backend Engineer'}</div>
+        <div class="apply-card-title">${escapeHtml(item.title || 'Backend Engineer')}</div>
         <div class="apply-card-meta">
-          <span>🌐 ${domain || 'career portal'}</span>
-          <span>⏱️ ${dateStr}</span>
+          <span>🌐 ${escapeHtml(domain || 'career portal')}</span>
+          <span>⏱️ ${escapeHtml(dateStr)}</span>
         </div>
         <div class="apply-card-footer">
           <button class="btn-open-apply" data-url="${safeUrl}" data-company="${safeComp}" data-title="${safeTitle}" data-cover="${safeCover}">
@@ -409,17 +437,17 @@ const server = http.createServer((req, res) => {
       try { domain = new URL(item.target).hostname.replace('www.', ''); } catch {}
     }
 
-    const safeUrl = encodeURIComponent(item.target || '');
-    const safeComp = encodeURIComponent(cleanCompany);
+    const safeUrl = encodeDataAttribute(safeHttpUrl(item.target));
+    const safeComp = encodeDataAttribute(cleanCompany);
     const searchString = `${cleanCompany} ${item.title || ''} ${item.method || ''} ${item.source || ''} ${domain}`.toLowerCase();
 
     return `
-      <tr class="job-row" data-search="${searchString}" data-cat="${catAttr}">
-        <td style="padding:12px 16px;font-weight:700;color:#0f172a;max-width:200px;" title="${(item.company || '').replace(/"/g, '&quot;')}">${cleanCompany}</td>
-        <td style="padding:12px 16px;color:#334155;font-weight:600;">${item.title || 'Backend Engineer'}</td>
+      <tr class="job-row" data-search="${escapeHtml(searchString)}" data-cat="${escapeHtml(catAttr)}">
+        <td style="padding:12px 16px;font-weight:700;color:#0f172a;max-width:200px;" title="${escapeHtml(item.company || '')}">${escapeHtml(cleanCompany)}</td>
+        <td style="padding:12px 16px;color:#334155;font-weight:600;">${escapeHtml(item.title || 'Backend Engineer')}</td>
         <td style="padding:12px 16px;">
           <div style="display:flex;flex-direction:column;gap:4px;">
-            <span class="badge ${badgeClass}" style="align-self:flex-start;">${item.method || item.source}</span>
+            <span class="badge ${badgeClass}" style="align-self:flex-start;">${escapeHtml(item.method || item.source || '')}</span>
             <span class="badge" style="${chance.badgeStyle}align-self:flex-start;font-size:11px;">${chance.stars} ${chance.label} (${chance.score}%)</span>
           </div>
         </td>
@@ -430,13 +458,13 @@ const server = http.createServer((req, res) => {
           ${isEmail ? `
             <div style="display:flex;align-items:center;gap:8px;">
               <span style="color:#059669;font-size:12px;font-weight:700;background:#ecfdf5;border:1px solid #a7f3d0;padding:4px 8px;border-radius:6px;">
-                ✉️ Emailed HR: ${item.target}
+                ✉️ Emailed HR: ${escapeHtml(item.target || '')}
               </span>
               <button class="btn-blacklist" data-company="${safeComp}" title="Blacklist company">✕</button>
             </div>
           ` : item.target && item.target.startsWith('http') ? `
             <div style="display:flex;align-items:center;gap:6px;">
-              <button class="btn-open-apply" data-url="${safeUrl}" data-company="${safeComp}" data-title="${encodeURIComponent(item.title || '')}" data-cover="${encodeURIComponent(item.coverLetter || '')}" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 5px rgba(37,99,235,0.3);" title="Open job in your browser & copy tailored cover letter to clipboard">
+              <button class="btn-open-apply" data-url="${safeUrl}" data-company="${safeComp}" data-title="${encodeDataAttribute(item.title || '')}" data-cover="${encodeDataAttribute(item.coverLetter || '')}" style="background:#2563eb;color:#fff;border:none;padding:7px 14px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 5px rgba(37,99,235,0.3);" title="Open job in your browser & copy tailored cover letter to clipboard">
                 ⚡ 1-Click Apply
               </button>
               <button class="btn-blacklist" data-company="${safeComp}" title="Blacklist company">✕</button>

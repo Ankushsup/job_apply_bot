@@ -69,7 +69,9 @@ const CONFIG = {
       port: parseInt(process.env.SMTP_PORT || "465", 10),
       secure: process.env.SMTP_SECURE !== "false",
       auth: {
-        user: process.env.EMAIL_USER,
+        // SMTP_USER = Brevo login (c5c103001@smtp-brevo.com)
+        // EMAIL_USER = your Gmail shown as From address to recruiters
+        user: process.env.SMTP_USER || process.env.EMAIL_USER,
         pass: (process.env.EMAIL_PASS || '').replace(/\s+/g, '')
       }
     }

@@ -58,7 +58,7 @@ async function huntAndPitchReadyJobs(maxToSend = 15) {
         host: process.env.SMTP_HOST || 'smtp.gmail.com',
         port: parseInt(process.env.SMTP_PORT || '465', 10),
         secure: process.env.SMTP_SECURE !== 'false',
-        auth: { user: emailUser, pass: emailPass }
+        auth: { user: process.env.SMTP_USER || emailUser, pass: emailPass }
       })
     : null;
 

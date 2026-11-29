@@ -34,9 +34,11 @@ const BOARD_HOSTS = new Set([
   'instagram.com', 'twitter.com', 'x.com', 'youtube.com', 'github.com'
 ]);
 
+let serperCreditsExhausted = false;
+
 async function serperSearch(query, num = 10) {
   const apiKey = process.env.SERPER_API_KEY;
-  if (!apiKey) return [];
+  if (!apiKey || serperCreditsExhausted) return [];
 
   try {
     const res = await axios.post(
@@ -52,7 +54,12 @@ async function serperSearch(query, num = 10) {
     );
     return Array.isArray(res.data?.organic) ? res.data.organic : [];
   } catch (err) {
-    console.warn(`⚠️ [Google Serper Notice]: ${err.response?.status || err.message}`);
+    if (err.response?.status === 400 && String(err.response?.data?.message || '').includes('credits')) {
+      serperCreditsExhausted = true;
+      console.warn(`ℹ️ [Google Serper Notice]: Free credits exhausted (2,500 used). Relying on other 17 active sources.`);
+    } else {
+      console.warn(`⚠️ [Google Serper Notice]: ${err.response?.status || err.message}`);
+    }
     return [];
   }
 }

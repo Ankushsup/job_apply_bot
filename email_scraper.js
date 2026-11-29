@@ -45,8 +45,6 @@ const HR_PAGE_PATHS = [
   '/careers', '/jobs', '/about', '/about-us', '/team', '/people', '/contact', '/join-us', '/hiring'
 ];
 
-const HR_PREFIX_PRIORITY = ['talent', 'hr', 'recruiting', 'recruitment', 'people', 'hiring', 'careers', 'jobs'];
-
 const PARKED_DOMAIN_REGEX = /(buy this domain|domain is for sale|dan\.com|sedo|hugedomains|godaddy.*parked|this domain may be for sale|afternic|undeveloped)/i;
 
 const NON_PERSON_WORDS = new Set([
@@ -426,14 +424,11 @@ async function findHrEmail(job) {
     }
   }
 
-  const roleCandidates = HR_PREFIX_PRIORITY.map(prefix => `${prefix}@${domain}`);
-  const verifiedRole = await pickBestVerifiedEmail(roleCandidates);
-  if (verifiedRole) {
-    console.log(`   🎯 [HR Hunter] Verified talent inbox: ${verifiedRole}`);
-    return verifiedRole;
-  }
-
-  console.log(`   ℹ️  [HR Hunter] All talent prefixes rejected or unavailable for @${domain} (Bounce prevented!).`);
+  // ── NO GUESSING: Do NOT send to generic talent@/hr@/careers@ prefixes.
+  // These are shared ticketing queues, not individual recruiters.
+  // If no real scraped email was found, return null so the job is queued
+  // as READY_TO_SUBMIT (portal apply) instead of a blind generic blast.
+  console.log(`   ℹ️  [HR Hunter] No verified individual HR email found for @${domain}. Queuing for direct portal apply instead of guessing.`);
   return null;
 }
 

@@ -631,10 +631,10 @@ async function autoApplyToJob(job, match, emailedThisScan = new Set(), contacted
   </p>
 </div>`;
 
-        // Generate on-the-fly tailored PDF resume for this specific company
+        // Generate on-the-fly tailored PDF resume for this specific company & role stack
         let resumeAttachmentPath = CONFIG.candidate.resumePath;
         try {
-          const tailoredPdf = await generateTailoredResume(job.company);
+          const tailoredPdf = await generateTailoredResume(job.company, [job.title, job.tags, job.description]);
           if (fs.existsSync(tailoredPdf)) resumeAttachmentPath = tailoredPdf;
         } catch (err) {
           console.warn(`   ⚠️ [Resume Tailor Fallback]: ${err.message}`);

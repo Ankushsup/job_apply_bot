@@ -128,7 +128,7 @@ async function huntAndPitchReadyJobs(maxToSend = 15) {
 
     let attachmentPath = profile.resumePath;
     try {
-      const tailored = await generateTailoredResume(company);
+      const tailored = await generateTailoredResume(company, [title, job.source, job.coverLetter]);
       if (fs.existsSync(tailored)) attachmentPath = tailored;
     } catch {}
 

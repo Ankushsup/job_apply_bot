@@ -16,7 +16,7 @@ const subColor = '#4b5563';     // Slate Gray
 
 // Header
 doc.fontSize(20).fillColor(primaryColor).font('Helvetica-Bold').text('ANKUSH UPADHYAY', { align: 'center' });
-doc.fontSize(10.5).fillColor(subColor).font('Helvetica-Bold').text('Backend Engineer  |  Node.js  |  PostgreSQL  |  Redis  |  AWS', { align: 'center' });
+doc.fontSize(10.5).fillColor(subColor).font('Helvetica-Bold').text('Backend Engineer  |  Node.js  |  Go (Golang)  |  NestJS  |  PostgreSQL  |  Redis  |  AWS', { align: 'center' });
 doc.moveDown(0.2);
 doc.fontSize(9).font('Helvetica').text('+91-8591684090  •  ankush.upadhyay2000@gmail.com  •  Mumbai, India', { align: 'center' });
 doc.moveDown(0.15);
@@ -34,7 +34,7 @@ function sectionTitle(title) {
 // Summary
 sectionTitle('Professional Summary');
 doc.fontSize(9.2).fillColor(textColor).font('Helvetica').text(
-  'Backend Engineer with 3.5+ years of experience (including a 1-year internship) building production REST APIs and real-time applications. Strong in Node.js, Express.js, PostgreSQL, Redis, and AWS, with hands-on expertise in enterprise authentication (Keycloak, JWT, OTP), search optimization (Elasticsearch), WebRTC/Socket.io, and Docker-based deployments. Immediately available to join and deliver impact.',
+  'Backend Engineer with 3.5+ years of experience (including a 1-year internship) architecting high-throughput REST APIs, distributed microservices, and concurrent real-time systems. Strong in Node.js, Go (Golang), TypeScript, NestJS, Express.js, PostgreSQL, Redis, and AWS, with hands-on expertise in enterprise authentication (Keycloak, JWT, RBAC), search optimization (Elasticsearch), WebRTC/Socket.io concurrency, and Dockerized deployments. Immediately available to join and deliver impact.',
   { lineGap: 2 }
 );
 doc.moveDown(0.6);
@@ -80,9 +80,9 @@ doc.moveDown(0.5);
 // Technical Skills
 sectionTitle('Technical Skills');
 doc.fontSize(8.8).fillColor(textColor).font('Helvetica-Bold').text('Languages: ', { continued: true })
-   .font('Helvetica').text('JavaScript, Python');
+   .font('Helvetica').text('JavaScript, TypeScript, Go (Golang), Python');
 doc.font('Helvetica-Bold').text('Backend & APIs: ', { continued: true })
-   .font('Helvetica').text('Node.js, Express.js, NestJS, RESTful APIs, Microservices Architecture');
+   .font('Helvetica').text('Node.js, Go Microservices (Goroutines, gRPC, net/http), NestJS, Express.js, RESTful APIs');
 doc.font('Helvetica-Bold').text('Databases & Caching: ', { continued: true })
    .font('Helvetica').text('PostgreSQL, Redis, MongoDB, Elasticsearch');
 doc.font('Helvetica-Bold').text('Cloud & DevOps: ', { continued: true })

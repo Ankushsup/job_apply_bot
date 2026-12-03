@@ -27,7 +27,7 @@ const DEFAULT_PROFILE = {
   state: 'Maharashtra',
   country: 'India',
   role: 'Backend Engineer',
-  headline: 'Backend Engineer | Node.js, TypeScript, NestJS, PostgreSQL, Redis, AWS',
+  headline: 'Backend Engineer | Node.js, Go (Golang), TypeScript, NestJS, PostgreSQL, Redis, AWS',
   experienceYears: 3.5,
   mobileExperienceYears: 1.0,
   currentCtc: '5 LPA',
@@ -46,7 +46,7 @@ const DEFAULT_PROFILE = {
   graduationYear: '2023',
   bachelors: 'B.Sc. IT - Niranjana Majithia College, Mumbai (2020)',
   summary:
-    'Backend Engineer with 3.5+ years of experience building scalable REST APIs, microservices, and real-time applications using Node.js, Express.js, NestJS, TypeScript, PostgreSQL, Redis, and AWS. Engineered WebRTC/Socket.io streaming for 500+ concurrent users, implemented Keycloak SSO & RBAC, optimized PostgreSQL queries by 30-40%, and deployed containerized Docker services on AWS EC2 with 99.9% uptime. Immediately available (0 days notice period).',
+    'Backend Engineer with 3.5+ years of experience building scalable REST APIs, distributed microservices, and concurrent real-time applications using Node.js, Go (Golang), Express.js, NestJS, TypeScript, PostgreSQL, Redis, and AWS. Engineered WebRTC/Socket.io streaming for 500+ concurrent users, implemented Keycloak SSO & RBAC, optimized PostgreSQL queries by 30-40%, and deployed containerized Docker services on AWS EC2 with 99.9% uptime. Immediately available (0 days notice period).',
   skills: [
     'Node.js', 'NestJS', 'Express.js', 'TypeScript', 'JavaScript', 'Go (Golang)', 'Python',
     'PostgreSQL', 'Redis', 'MongoDB', 'Elasticsearch',

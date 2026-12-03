@@ -25,6 +25,8 @@ function generateTailoredResume(companyName, topKeywords = []) {
   return new Promise((resolve) => {
     const safeComp = (companyName || 'Company').replace(/[^a-zA-Z0-9]/g, '_');
     const outputPath = path.join(RESUME_DIR, `Resume_Ankush_Upadhyay_${safeComp}.pdf`);
+    const kwText = Array.isArray(topKeywords) ? topKeywords.join(' ') : String(topKeywords || '');
+    const isGoRole = /\b(golang|go\s+developer|go\s+engineer|go\s+backend)\b/i.test(kwText) || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(kwText);
 
     const doc = new PDFDocument({ margin: 38, size: 'A4' });
     const stream = fs.createWriteStream(outputPath);
@@ -37,7 +39,10 @@ function generateTailoredResume(companyName, topKeywords = []) {
 
     // Header
     doc.fontSize(20).fillColor(primaryColor).font('Helvetica-Bold').text('ANKUSH UPADHYAY', { align: 'center' });
-    doc.fontSize(10.5).fillColor(subColor).font('Helvetica-Bold').text('Backend Engineer  |  Node.js  |  NestJS  |  PostgreSQL  |  Redis  |  AWS', { align: 'center' });
+    const headline = isGoRole
+      ? 'Backend Engineer  |  Go (Golang)  |  Node.js  |  PostgreSQL  |  Redis  |  AWS'
+      : 'Backend Engineer  |  Node.js  |  Go (Golang)  |  NestJS  |  PostgreSQL  |  AWS';
+    doc.fontSize(10.5).fillColor(subColor).font('Helvetica-Bold').text(headline, { align: 'center' });
     doc.moveDown(0.2);
     doc.fontSize(9).font('Helvetica').text('+91-8591684090  •  ankush.upadhyay2000@gmail.com  •  Mumbai, India', { align: 'center' });
     doc.moveDown(0.15);
@@ -58,10 +63,10 @@ function generateTailoredResume(companyName, topKeywords = []) {
 
     // Professional Summary
     sectionTitle('Professional Summary');
-    doc.fontSize(9.2).fillColor(textColor).font('Helvetica').text(
-      'Backend Engineer with 3.5+ years of production experience architecting high-throughput RESTful microservices, event-driven architectures, and distributed systems. Deep hands-on expertise in Node.js, Express.js, NestJS, PostgreSQL, Redis, and AWS (EC2, SNS). Proven track record in enterprise authentication (Keycloak, JWT, RBAC), low-latency real-time streaming (WebRTC, Socket.io), and Dockerized deployments. Immediately available to join.',
-      { lineGap: 2 }
-    );
+    const summaryText = isGoRole
+      ? 'Backend Engineer with 3.5+ years of production experience architecting high-concurrency microservices, low-latency distributed systems, and REST/gRPC APIs. Strong in Go (Golang), Node.js, TypeScript, PostgreSQL, Redis, Docker, and AWS (EC2, SNS). Proven track record scaling real-time platforms (500+ concurrent connections), enterprise RBAC security (Keycloak, JWT), and automated CI/CD pipelines. Immediately available to join.'
+      : 'Backend Engineer with 3.5+ years of production experience architecting high-throughput RESTful microservices, event-driven architectures, and distributed systems. Deep hands-on expertise in Node.js, Go (Golang), Express.js, NestJS, PostgreSQL, Redis, and AWS (EC2, SNS). Proven track record in enterprise authentication (Keycloak, JWT, RBAC), low-latency real-time streaming (WebRTC, Socket.io), and Dockerized deployments. Immediately available to join.';
+    doc.fontSize(9.2).fillColor(textColor).font('Helvetica').text(summaryText, { lineGap: 2 });
     doc.moveDown(0.6);
 
     // Work Experience
@@ -98,14 +103,20 @@ function generateTailoredResume(companyName, topKeywords = []) {
 
     // Technical Skills
     sectionTitle('Technical Skills');
+    const langSkills = isGoRole
+      ? 'Go (Golang), TypeScript, JavaScript, Node.js, Express.js, NestJS, Python'
+      : 'JavaScript, TypeScript, Go (Golang), Node.js, Express.js, NestJS, Python';
+    const realtimeSkills = isGoRole
+      ? 'Goroutines & Channels, gRPC, net/http, WebRTC, Socket.io, Webhooks, RESTful APIs, Microservices'
+      : 'WebRTC, Socket.io, Webhooks, RESTful APIs, gRPC, Microservices Architecture';
     doc.fontSize(8.8).fillColor(textColor).font('Helvetica-Bold').text('Languages & Frameworks: ', { continued: true })
-       .font('Helvetica').text('JavaScript, TypeScript, Node.js, Express.js, NestJS, Python');
+       .font('Helvetica').text(langSkills);
     doc.font('Helvetica-Bold').text('Databases & Caching: ', { continued: true })
        .font('Helvetica').text('PostgreSQL, Redis, MongoDB, Elasticsearch, Query Optimization');
     doc.font('Helvetica-Bold').text('Cloud, DevOps & Security: ', { continued: true })
        .font('Helvetica').text('AWS (EC2, SNS), Docker, Nginx, CI/CD, Keycloak, JWT, OAuth, RBAC');
-    doc.font('Helvetica-Bold').text('Real-time & Messaging: ', { continued: true })
-       .font('Helvetica').text('WebRTC, Socket.io, Webhooks, RESTful APIs, Microservices Architecture');
+    doc.font('Helvetica-Bold').text('Concurrency & APIs: ', { continued: true })
+       .font('Helvetica').text(realtimeSkills);
     doc.moveDown(0.5);
 
     // Education

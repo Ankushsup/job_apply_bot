@@ -1,7 +1,7 @@
 [
   {
     "domain": "Real-time, Streaming & Concurrency",
-    "keywords": ["webrtc", "socket.io", "websocket", "streaming", "real-time", "video", "chat", "concurrency"],
+    "keywords": ["webrtc", "socket.io", "websocket", "streaming", "real-time", "video", "chat", "concurrency", "golang", "go"],
     "project": "MNM Fitness Platform at D-WebBox",
     "highlight": "Architected low-latency WebRTC and Socket.io infrastructure serving 500+ concurrent active video/audio users with sub-second synchronization and zero dropped sessions."
   },
@@ -19,7 +19,7 @@
   },
   {
     "domain": "Microservices, NestJS & API Architecture",
-    "keywords": ["node.js", "nodejs", "nestjs", "express", "microservices", "rest", "api", "architecture", "distributed", "typescript"],
+    "keywords": ["node.js", "nodejs", "nestjs", "express", "microservices", "rest", "api", "architecture", "distributed", "typescript", "golang", "go", "grpc"],
     "project": "High-Throughput API Gateway & Services",
     "highlight": "Engineered modular RESTful APIs and distributed microservices with Node.js, NestJS, and Express, handling thousands of daily transactions with clean domain-driven architecture and strict DTO validation."
   },

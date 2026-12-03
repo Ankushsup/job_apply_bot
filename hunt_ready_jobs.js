@@ -75,7 +75,7 @@ async function huntAndPitchReadyJobs(maxToSend = 15) {
     const normComp = normalizeCompany(company);
 
     if (!company || !normComp || contactedCompanies.has(normComp)) continue;
-    if (NEGATIVE_TITLE_REGEX.test(title) && !/\b(node|nodejs|nest|nestjs|express|react native)\b/i.test(title)) continue;
+    if (NEGATIVE_TITLE_REGEX.test(title) && !/\b(node|nodejs|nest|nestjs|express|react native|golang)\b/i.test(title) && !/(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(title)) continue;
 
     checked++;
     console.log(`\n🔎 [${checked}] Hunting HR for queued job: "${title}" at "${company}"`);

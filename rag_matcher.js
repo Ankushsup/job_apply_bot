@@ -56,12 +56,12 @@ async function matchJobWithRAG(job, candidate, apiKey) {
 
   // ── 1. STRICT NEGATIVE CHECK ────────────────────────────────────────────────
   if (NEGATIVE_TITLE_REGEX.test(title)) {
-    // Exception: If title mentions React Native or Node.js alongside
-    const hasCore = /\b(node|nodejs|nest|nestjs|express|react native)\b/i.test(title);
+    // Exception: If title mentions React Native, Node.js, or Go/Golang alongside
+    const hasCore = /\b(node|nodejs|nest|nestjs|express|react native|golang)\b/i.test(title) || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(title);
     if (!hasCore) {
       return {
         score: 20,
-        reason: `Incompatible technology stack in title: "${title}" (Expected Node.js/NestJS backend)`,
+        reason: `Incompatible technology stack in title: "${title}" (Expected Node.js/NestJS or Go/Golang backend)`,
         pitch: ''
       };
     }
@@ -77,14 +77,15 @@ async function matchJobWithRAG(job, candidate, apiKey) {
 
   // ── 2. CORE STACK WHITELIST CHECK ───────────────────────────────────────────
   const hasNode = /\b(node|nodejs|node\.js|nest|nestjs|nest\.js|express|express\.js)\b/i.test(lowerText);
+  const hasGo = /\b(golang|go\s+developer|go\s+engineer|go\s+backend)\b/i.test(lowerText) || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(fullText);
   const hasTsOrJs = /\b(typescript|javascript)\b/i.test(lowerText);
   const hasBackendGeneral = /\b(backend|back-end|api|microservice|rest|database)\b/i.test(lowerText);
   const hasReactNative = /\b(react native)\b/i.test(lowerText);
 
-  if (!hasNode && !hasReactNative && !hasBackendGeneral) {
+  if (!hasNode && !hasGo && !hasReactNative && !hasBackendGeneral) {
     return {
       score: 35,
-      reason: 'No Node.js, NestJS, TypeScript, or relevant backend stack found in job requirements',
+      reason: 'No Node.js, NestJS, Go (Golang), TypeScript, or relevant backend stack found in job requirements',
       pitch: ''
     };
   }
@@ -101,7 +102,7 @@ async function matchJobWithRAG(job, candidate, apiKey) {
       const prompt = `
 You are an expert technical recruiter representing candidate Ankush Upadhyay.
 Candidate Profile:
-- Role: Backend Engineer (3.5+ YOE in Node.js, NestJS, Express, TypeScript, PostgreSQL, Redis, AWS EC2/SNS, Docker, Microservices, MongoDB; 1 YOE React Native)
+- Role: Backend Engineer (3.5+ YOE in Node.js, NestJS, Express, TypeScript, PostgreSQL, Redis, AWS EC2/SNS, Docker, Microservices, MongoDB, plus Go/Golang backend & concurrent services; 1 YOE React Native)
 - Notice Period: Immediately Available (0 Days Notice Period)
 - Location: Mumbai, India / Remote
 - Expected CTC: 11 LPA
@@ -117,11 +118,11 @@ TARGET JOB:
 
 TASK:
 1. Score match 0-100:
-   - 88-100: Direct Node.js / NestJS / TypeScript backend or microservices role.
-   - 75-87: General backend where Node.js & high-throughput API skills apply.
+   - 88-100: Direct Node.js / NestJS / TypeScript / Go (Golang) backend or microservices role.
+   - 75-87: General backend where high-throughput API, Go, or Node.js distributed systems skills apply.
    - < 70: Incompatible tech stack (PHP, Java, C#, pure frontend, etc.).
 2. Write a 2-paragraph bespoke application email to ${job.company} Hiring Team:
-   - Paragraph 1: State strong interest in ${title} at ${job.company}, highlighting 3.5+ YOE in Node.js, NestJS, and PostgreSQL.
+   - Paragraph 1: State strong interest in ${title} at ${job.company}, highlighting 3.5+ YOE building scalable backend microservices (${hasGo && !hasNode ? 'Go/Golang, Node.js, PostgreSQL, Redis' : 'Node.js, NestJS, Go, PostgreSQL'}).
    - Paragraph 2: Mention specific production achievements (500+ concurrent WebRTC connections, Keycloak RBAC security, Redis caching, AWS EC2). Emphasize immediate availability (0 days notice).
 
 Return ONLY valid JSON:
@@ -155,7 +156,7 @@ Return ONLY valid JSON:
       return {
         score: parsed.score || 85,
         reason: parsed.reason || 'Matched backend engineering profile via RAG',
-        pitch: parsed.pitch || getDefaultCoverLetter(job, candidate, retrievedMemories)
+        pitch: parsed.pitch || getDefaultCoverLetter(job, candidate, retrievedMemories, hasGo && !hasNode)
       };
     } catch (err) {
       console.warn(`   ⚠️  [RAG Gemini Notice]: ${err.message}`);
@@ -166,9 +167,14 @@ Return ONLY valid JSON:
   let score = 65;
   const reasons = [];
 
-  if (hasNode) {
+  if (hasNode || hasGo) {
     score += 25;
-    reasons.push('Direct Node.js/NestJS match');
+    if (hasNode && hasGo) reasons.push('Direct Node.js/NestJS & Go (Golang) match');
+    else if (hasGo) reasons.push('Direct Go (Golang) backend match');
+    else reasons.push('Direct Node.js/NestJS match');
+  } else if (hasBackendGeneral) {
+    score += 10;
+    reasons.push('General backend API alignment');
   }
   if (lowerText.includes('postgres') || lowerText.includes('redis') || lowerText.includes('microservice')) {
     score += 10;
@@ -177,15 +183,18 @@ Return ONLY valid JSON:
 
   return {
     score: Math.min(score, 95),
-    reason: reasons.join('; '),
-    pitch: getDefaultCoverLetter(job, candidate, retrievedMemories)
+    reason: reasons.join('; ') || 'Backend engineering match',
+    pitch: getDefaultCoverLetter(job, candidate, retrievedMemories, hasGo && !hasNode)
   };
 }
 
-function getDefaultCoverLetter(job, candidate, retrievedMemories) {
-  const topHighlight = retrievedMemories.length ? retrievedMemories[0].highlight : 'Built scalable RESTful microservices with Node.js, NestJS, PostgreSQL, and Redis.';
+function getDefaultCoverLetter(job, candidate, retrievedMemories, isGoRole = false) {
+  const topHighlight = retrievedMemories.length ? retrievedMemories[0].highlight : 'Built scalable RESTful microservices with PostgreSQL, Redis, and Docker.';
+  const stackLine = isGoRole
+    ? 'Go (Golang), Node.js, PostgreSQL, Redis, Docker, and AWS'
+    : 'Node.js, NestJS, Express.js, Go, PostgreSQL, Redis, and AWS';
 
-  return `Dear ${job.company} Hiring Team,\n\nI am writing to express my strong interest in the ${job.title} position at ${job.company}. With 3.5+ years of hands-on backend engineering experience specializing in Node.js, NestJS, Express.js, PostgreSQL, Redis, and AWS, I have architected and deployed high-throughput distributed systems and mission-critical APIs.\n\nIn my recent work, I ${topHighlight.toLowerCase()} I am immediately available to join with 0 days notice period and eager to deliver immediate technical impact to ${job.company}.\n\nI have attached my resume for your review and look forward to discussing how my backend engineering background aligns with your team's goals.\n\nSincerely,\n${candidate.fullName}\n${candidate.phone} | ${candidate.email}\nNotice Period: Immediate (0 Days)\nLinkedIn: ${candidate.linkedin}\nGitHub: ${candidate.github}`;
+  return `Dear ${job.company} Hiring Team,\n\nI am writing to express my strong interest in the ${job.title} position at ${job.company}. With 3.5+ years of hands-on backend engineering experience specializing in ${stackLine}, I have architected and deployed high-throughput distributed systems and mission-critical APIs.\n\nIn my recent work, I ${topHighlight.toLowerCase()} I am immediately available to join with 0 days notice period and eager to deliver immediate technical impact to ${job.company}.\n\nI have attached my resume for your review and look forward to discussing how my backend engineering background aligns with your team's goals.\n\nSincerely,\n${candidate.fullName}\n${candidate.phone} | ${candidate.email}\nNotice Period: Immediate (0 Days)\nLinkedIn: ${candidate.linkedin}\nGitHub: ${candidate.github}`;
 }
 
 module.exports = { matchJobWithRAG, NEGATIVE_TITLE_REGEX };

@@ -339,7 +339,7 @@ const server = http.createServer((req, res) => {
     else if (isATS) score += 18; // Clean direct ATS queue
     if (isStartup) score += 12; // Fast-moving startup
 
-    if (titleLower.includes('nest') || (titleLower.includes('node') && (titleLower.includes('backend') || titleLower.includes('developer')))) {
+    if (titleLower.includes('nest') || titleLower.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(item.title || '') || (titleLower.includes('node') && (titleLower.includes('backend') || titleLower.includes('developer')))) {
       score += 15;
     }
     if (titleLower.includes('lead') || titleLower.includes('principal')) {
@@ -872,7 +872,7 @@ const server = http.createServer((req, res) => {
     <div class="header">
       <div class="title">
         <h1>Autonomous Job Search & HR Hunter Mission Control</h1>
-        <p>Candidate: <strong>Ankush Upadhyay</strong> &bull; Backend Engineer (3.5+ YOE Node.js, NestJS, PostgreSQL) &bull; Goal: 11+ LPA</p>
+        <p>Candidate: <strong>Ankush Upadhyay</strong> &bull; Backend Engineer (3.5+ YOE Node.js, NestJS, Go / Golang, PostgreSQL) &bull; Goal: 11+ LPA</p>
       </div>
       <div class="pulse-pill">
         <div class="pulse-dot"></div>

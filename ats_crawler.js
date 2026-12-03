@@ -32,9 +32,11 @@ async function fetchGreenhouseJobs() {
           const content = j.content || '';
           const titleLower = title.toLowerCase();
           
-          // Filter for relevant backend / fullstack / node roles
+          // Filter for relevant backend / fullstack / node / golang roles
           const isRelevant = (
             titleLower.includes('node') ||
+            titleLower.includes('golang') ||
+            /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(title) ||
             titleLower.includes('backend') ||
             titleLower.includes('software engineer') ||
             titleLower.includes('full stack') ||
@@ -74,6 +76,8 @@ async function fetchLeverJobs() {
           const titleLower = title.toLowerCase();
           const isRelevant = (
             titleLower.includes('node') ||
+            titleLower.includes('golang') ||
+            /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(title) ||
             titleLower.includes('backend') ||
             titleLower.includes('software engineer') ||
             titleLower.includes('full stack')
@@ -117,6 +121,8 @@ async function fetchAshbyJobs() {
         const titleLower = title.toLowerCase();
         const isRelevant = (
           titleLower.includes('node') ||
+          titleLower.includes('golang') ||
+          /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(title) ||
           titleLower.includes('backend') ||
           titleLower.includes('software engineer') ||
           titleLower.includes('full stack') ||

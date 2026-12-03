@@ -62,9 +62,10 @@ async function scrapeFreelanceJobs() {
     const list = res.data.jobs || [];
     for (const item of list) {
       const type = (item.job_type || '').toLowerCase();
-      const text = `${item.title} ${item.tags ? item.tags.join(' ') : ''} ${item.description || ''}`.toLowerCase();
+      const raw = `${item.title} ${item.tags ? item.tags.join(' ') : ''} ${item.description || ''}`;
+      const text = raw.toLowerCase();
       const isContract = type.includes('contract') || type.includes('freelance') || text.includes('contract') || text.includes('freelance');
-      const isTechMatch = text.includes('node') || text.includes('backend') || text.includes('react native') || text.includes('nestjs') || text.includes('api') || text.includes('postgres');
+      const isTechMatch = text.includes('node') || text.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(raw) || text.includes('backend') || text.includes('react native') || text.includes('nestjs') || text.includes('api') || text.includes('postgres');
 
       if (isContract && isTechMatch) {
         jobs.push({
@@ -128,9 +129,10 @@ async function scrapeFreelanceJobs() {
     const list = res.data.data || [];
     for (const item of list) {
       const types = (item.job_types || []).map(t => t.toLowerCase()).join(' ');
-      const text = `${item.title} ${item.tags ? item.tags.join(' ') : ''} ${item.description || ''}`.toLowerCase();
+      const raw = `${item.title} ${item.tags ? item.tags.join(' ') : ''} ${item.description || ''}`;
+      const text = raw.toLowerCase();
       const isContract = types.includes('contract') || types.includes('freelance') || types.includes('befristeter');
-      const isTechMatch = text.includes('node') || text.includes('backend') || text.includes('react native') || text.includes('nestjs') || text.includes('developer');
+      const isTechMatch = text.includes('node') || text.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(raw) || text.includes('backend') || text.includes('react native') || text.includes('nestjs') || text.includes('developer');
 
       if (isContract && isTechMatch) {
         jobs.push({

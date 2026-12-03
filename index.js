@@ -213,14 +213,19 @@ async function fetchLinkedInJobs() {
     { keywords: 'Node.js NestJS', location: 'Mumbai' },
     { keywords: 'Backend Engineer', location: 'Mumbai' },
     { keywords: 'Software Engineer Backend', location: 'India' },
-    { keywords: 'Express.js Developer', location: 'India' }
+    { keywords: 'Express.js Developer', location: 'India' },
+    { keywords: 'Golang Backend', location: 'India' },
+    { keywords: 'Go Developer', location: 'India' },
+    { keywords: 'Golang Developer', location: 'Remote' },
+    { keywords: 'Backend Engineer Go', location: 'Remote' }
   ];
 
-  // Rotate and sample 3 query combinations each cycle to avoid aggressive datacenter throttling
-  const sampledQueries = queryConfigs.sort(() => 0.5 - Math.random()).slice(0, 3);
+  // Rotate and sample 4 query combinations each cycle (covering both Node.js and Go)
+  const sampledQueries = queryConfigs.sort(() => 0.5 - Math.random()).slice(0, 4);
 
   for (const q of sampledQueries) {
     const ua = LINKEDIN_USER_AGENTS[Math.floor(Math.random() * LINKEDIN_USER_AGENTS.length)];
+    const isGoQuery = /go/i.test(q.keywords);
     // Search page 1 (start=0) and page 2 (start=25) for deeper volume
     for (const start of [0, 25]) {
       const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=${encodeURIComponent(q.keywords)}&location=${encodeURIComponent(q.location)}&f_TPR=r604800&sortBy=DD&start=${start}`;
@@ -254,8 +259,8 @@ async function fetchLinkedInJobs() {
               title,
               company: company || 'Company via LinkedIn',
               location: location || 'India / Remote',
-              tags: 'LinkedIn, Node.js, NestJS, Backend',
-              description: `${title} at ${company} (${location}). Found on LinkedIn. Required stack: Node.js, NestJS, Backend APIs.`,
+              tags: isGoQuery ? 'LinkedIn, Go, Golang, Backend' : 'LinkedIn, Node.js, NestJS, Backend',
+              description: `${title} at ${company} (${location}). Found on LinkedIn (${q.keywords}). Required stack: ${isGoQuery ? 'Go / Golang, Backend APIs, Microservices' : 'Node.js, NestJS, Backend APIs'}.`,
               url: link.split('?')[0],
               source: 'LinkedIn'
             });
@@ -303,7 +308,7 @@ async function fetchHackerNewsJobs() {
     for (const c of comments) {
       if (!c || !c.text) continue;
       const lower = c.text.toLowerCase();
-      if (lower.includes('node') || lower.includes('backend') || lower.includes('react native') || lower.includes('nestjs')) {
+      if (lower.includes('node') || lower.includes('backend') || lower.includes('react native') || lower.includes('nestjs') || lower.includes('golang') || /(?:^|[\s,/(;|>])Go(?:$|[\s,)/.;|<])/.test(c.text)) {
         const clean = c.text.replace(/<[^>]*>?/gm, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&');
         const firstLine = clean.split('\n')[0] || 'Tech Startup | Backend Role';
         const parts = firstLine.split('|').map(p => p.trim());
@@ -331,30 +336,41 @@ async function fetchHackerNewsJobs() {
 // Source 3: Remotive
 async function fetchRemotiveJobs() {
   const jobs = [];
-  try {
-    const res = await axios.get('https://remotive.com/api/remote-jobs?category=software-dev&search=node', {
-      headers: { 'User-Agent': 'JobHunterBot/1.0' },
-      timeout: 10000
-    });
-    if (res.data && Array.isArray(res.data.jobs)) {
-      for (const item of res.data.jobs) {
-        const text = `${item.title} ${(item.tags || []).join(' ')} ${item.description || ''}`.toLowerCase();
-        if (text.includes('node') || text.includes('backend') || text.includes('react native') || text.includes('nestjs')) {
-          jobs.push({
-            id: `remotive-${item.id}`,
-            title: item.title,
-            company: item.company_name || 'Unknown',
-            location: item.candidate_required_location || 'Remote',
-            tags: Array.isArray(item.tags) ? item.tags.join(', ') : '',
-            description: (item.description || '').replace(/<[^>]*>?/gm, '').substring(0, 2000),
-            url: item.url,
-            source: 'Remotive'
-          });
+  const seenIds = new Set();
+  const urls = [
+    'https://remotive.com/api/remote-jobs?category=software-dev&search=node',
+    'https://remotive.com/api/remote-jobs?category=software-dev&search=golang'
+  ];
+
+  for (const url of urls) {
+    try {
+      const res = await axios.get(url, {
+        headers: { 'User-Agent': 'JobHunterBot/1.0' },
+        timeout: 10000
+      });
+      if (res.data && Array.isArray(res.data.jobs)) {
+        for (const item of res.data.jobs) {
+          if (seenIds.has(item.id)) continue;
+          const raw = `${item.title} ${(item.tags || []).join(' ')} ${item.description || ''}`;
+          const text = raw.toLowerCase();
+          if (text.includes('node') || text.includes('backend') || text.includes('react native') || text.includes('nestjs') || text.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(raw)) {
+            seenIds.add(item.id);
+            jobs.push({
+              id: `remotive-${item.id}`,
+              title: item.title,
+              company: item.company_name || 'Unknown',
+              location: item.candidate_required_location || 'Remote',
+              tags: Array.isArray(item.tags) ? item.tags.join(', ') : '',
+              description: (item.description || '').replace(/<[^>]*>?/gm, '').substring(0, 2000),
+              url: item.url,
+              source: 'Remotive'
+            });
+          }
         }
       }
+    } catch (err) {
+      console.error(`[Remotive Error]: ${err.message}`);
     }
-  } catch (err) {
-    console.error(`[Remotive Error]: ${err.message}`);
   }
   return jobs;
 }
@@ -369,8 +385,9 @@ async function fetchHimalayasJobs() {
     });
     if (res.data && Array.isArray(res.data.jobs)) {
       for (const item of res.data.jobs) {
-        const text = `${item.title} ${(item.categories || []).join(' ')} ${item.description || ''}`.toLowerCase();
-        if (text.includes('node') || text.includes('backend') || text.includes('react native') || text.includes('nestjs')) {
+        const raw = `${item.title} ${(item.categories || []).join(' ')} ${item.description || ''}`;
+        const text = raw.toLowerCase();
+        if (text.includes('node') || text.includes('backend') || text.includes('react native') || text.includes('nestjs') || text.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(raw)) {
           jobs.push({
             id: `himalayas-${item.title.replace(/\s+/g, '-').toLowerCase()}-${item.companyName || ''}`.substring(0, 60),
             title: item.title,
@@ -393,30 +410,39 @@ async function fetchHimalayasJobs() {
 // Source 5: RemoteOK
 async function fetchRemoteOKJobs() {
   const jobs = [];
-  try {
-    const res = await axios.get('https://remoteok.com/api?tag=nodejs', {
-      headers: { 'User-Agent': 'JobHunterBot/1.0' },
-      timeout: 10000
-    });
-    if (Array.isArray(res.data)) {
-      for (let i = 1; i < res.data.length; i++) {
-        const item = res.data[i];
-        if (item && item.id) {
-          jobs.push({
-            id: `remoteok-${item.id}`,
-            title: item.position || 'Backend Developer',
-            company: item.company || 'Unknown',
-            location: item.location || 'Remote',
-            tags: Array.isArray(item.tags) ? item.tags.join(', ') : '',
-            description: (item.description || '').replace(/<[^>]*>?/gm, '').substring(0, 2000),
-            url: item.url || `https://remoteok.com/l/${item.id}`,
-            source: 'RemoteOK'
-          });
+  const seenIds = new Set();
+  const urls = [
+    'https://remoteok.com/api?tag=nodejs',
+    'https://remoteok.com/api?tag=golang'
+  ];
+
+  for (const url of urls) {
+    try {
+      const res = await axios.get(url, {
+        headers: { 'User-Agent': 'JobHunterBot/1.0' },
+        timeout: 10000
+      });
+      if (Array.isArray(res.data)) {
+        for (let i = 1; i < res.data.length; i++) {
+          const item = res.data[i];
+          if (item && item.id && !seenIds.has(item.id)) {
+            seenIds.add(item.id);
+            jobs.push({
+              id: `remoteok-${item.id}`,
+              title: item.position || 'Backend Developer',
+              company: item.company || 'Unknown',
+              location: item.location || 'Remote',
+              tags: Array.isArray(item.tags) ? item.tags.join(', ') : '',
+              description: (item.description || '').replace(/<[^>]*>?/gm, '').substring(0, 2000),
+              url: item.url || `https://remoteok.com/l/${item.id}`,
+              source: 'RemoteOK'
+            });
+          }
         }
       }
+    } catch (err) {
+      console.error(`[RemoteOK Error]: ${err.message}`);
     }
-  } catch (err) {
-    console.error(`[RemoteOK Error]: ${err.message}`);
   }
   return jobs;
 }
@@ -472,8 +498,9 @@ async function fetchArbeitnowJobs() {
     });
     if (res.data && Array.isArray(res.data.data)) {
       for (const item of res.data.data) {
-        const text = `${item.title} ${item.tags ? item.tags.join(' ') : ''} ${item.description || ''}`.toLowerCase();
-        if (text.includes('node') || text.includes('backend') || text.includes('react native') || text.includes('nestjs')) {
+        const raw = `${item.title} ${item.tags ? item.tags.join(' ') : ''} ${item.description || ''}`;
+        const text = raw.toLowerCase();
+        if (text.includes('node') || text.includes('backend') || text.includes('react native') || text.includes('nestjs') || text.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(raw)) {
           jobs.push({
             id: `arbeitnow-${item.slug || item.title.replace(/\s+/g, '-').toLowerCase()}`,
             title: item.title,
@@ -500,7 +527,7 @@ async function fetchWellfoundJobs() {
   try {
     const res = await axios.post(
       `https://api.apify.com/v2/acts/apify~wellfound-scraper/run-sync-get-dataset-items?token=${CONFIG.apifyToken}`,
-      { search: "Node.js Backend Developer", maxResults: 15 },
+      { search: "Node.js Golang Backend Developer", maxResults: 15 },
       { timeout: 30000 }
     );
     if (Array.isArray(res.data)) {

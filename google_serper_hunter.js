@@ -74,15 +74,15 @@ async function fetchGoogleSerperJobs() {
 
   const queries = [
     // 1. Direct HR LinkedIn hiring posts with emails / resumes invited
-    'site:linkedin.com/posts ("hiring" OR "urgent requirement" OR "looking for") ("Node.js" OR "NestJS" OR "Backend Developer") ("India" OR "Mumbai" OR "Remote") ("@" OR "email" OR "share CV" OR "send resume")',
+    'site:linkedin.com/posts ("hiring" OR "urgent requirement" OR "looking for") ("Node.js" OR "NestJS" OR "Golang" OR "Backend Developer") ("India" OR "Mumbai" OR "Remote") ("@" OR "email" OR "share CV" OR "send resume")',
     // 2. Direct live LinkedIn Job Pages (Google-indexed: bypasses LinkedIn 429 rate limit!)
-    'site:linkedin.com/jobs/view ("Node.js" OR "NestJS" OR "Backend Engineer" OR "Backend Developer") ("India" OR "Remote" OR "Mumbai")',
-    // 3. Top Startup ATS Portals with immediate Node.js / NestJS roles
-    'site:jobs.ashbyhq.com OR site:boards.greenhouse.io OR site:jobs.lever.co OR site:apply.workable.com ("Node.js" OR "NestJS" OR "Backend") ("India" OR "Remote")',
+    'site:linkedin.com/jobs/view ("Node.js" OR "NestJS" OR "Golang" OR "Go Developer" OR "Backend Engineer") ("India" OR "Remote" OR "Mumbai")',
+    // 3. Top Startup ATS Portals with immediate Node.js / NestJS / Go roles
+    'site:jobs.ashbyhq.com OR site:boards.greenhouse.io OR site:jobs.lever.co OR site:apply.workable.com ("Node.js" OR "NestJS" OR "Golang" OR "Backend") ("India" OR "Remote")',
     // 4. Founder / Recruiter outreach posts seeking 3-4 YOE Backend
-    'site:linkedin.com/posts ("Node.js" OR "NestJS" OR "Backend") ("3+ years" OR "3 years" OR "immediate joiner" OR "0-15 days") ("India" OR "Remote")',
+    'site:linkedin.com/posts ("Node.js" OR "NestJS" OR "Golang" OR "Backend") ("3+ years" OR "3 years" OR "immediate joiner" OR "0-15 days") ("India" OR "Remote")',
     // 5. Tech roles on Cutshort & Naukri via Google
-    'site:cutshort.io/job OR site:naukri.com/job-listings ("Node.js" OR "NestJS") ("Backend") ("India" OR "Remote")'
+    'site:cutshort.io/job OR site:naukri.com/job-listings ("Node.js" OR "NestJS" OR "Golang") ("Backend") ("India" OR "Remote")'
   ];
 
   for (const q of queries) {

@@ -46,6 +46,8 @@ async function fetchHireeingJobs() {
         titleLower.includes('backend') ||
         titleLower.includes('node') ||
         titleLower.includes('nest') ||
+        titleLower.includes('golang') ||
+        /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(text) ||
         titleLower.includes('full stack') ||
         titleLower.includes('api')
       );

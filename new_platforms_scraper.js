@@ -26,8 +26,9 @@ async function fetchJSRemotelyJobs() {
       const description = $(this).find('description').text().replace(/<[^>]*>?/gm, ' ').trim();
       const pubDate = $(this).find('pubDate').text().trim();
 
-      const lower = `${title} ${description}`.toLowerCase();
-      if (lower.includes('node') || lower.includes('nest') || lower.includes('backend') || lower.includes('api')) {
+      const raw = `${title} ${description}`;
+      const lower = raw.toLowerCase();
+      if (lower.includes('node') || lower.includes('nest') || lower.includes('backend') || lower.includes('api') || lower.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(raw)) {
         let company = 'Tech Startup';
         const titleParts = title.split(' at ');
         let cleanTitle = title;
@@ -69,14 +70,15 @@ async function fetchJobicyBackendV2() {
     });
     const list = res.data?.jobs || [];
     for (const item of list) {
-      const lower = `${item.jobTitle || ''} ${item.jobDescription || ''}`.toLowerCase();
-      if (lower.includes('node') || lower.includes('nest') || lower.includes('backend') || lower.includes('typescript') || lower.includes('api')) {
+      const raw = `${item.jobTitle || ''} ${item.jobDescription || ''}`;
+      const lower = raw.toLowerCase();
+      if (lower.includes('node') || lower.includes('nest') || lower.includes('backend') || lower.includes('typescript') || lower.includes('api') || lower.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(raw)) {
         jobs.push({
           id: `jobicy-v2-${item.id || Buffer.from(item.url || '').toString('base64').slice(0, 16)}`,
           title: item.jobTitle || 'Backend Developer',
           company: item.companyName || 'Remote Company',
           location: item.jobGeo || 'Remote / Global',
-          tags: 'Jobicy Backend, Node.js, Remote',
+          tags: 'Jobicy Backend, Node.js, Go, Remote',
           description: (item.jobDescription || '').replace(/<[^>]*>?/gm, ' ').slice(0, 1500),
           url: item.url,
           source: 'Jobicy Backend'
@@ -108,8 +110,9 @@ async function fetchNodeskJobs() {
       const link = $(this).find('link').text().trim();
       const description = $(this).find('description').text().replace(/<[^>]*>?/gm, ' ').trim();
 
-      const lower = `${title} ${description}`.toLowerCase();
-      if (lower.includes('node') || lower.includes('backend') || lower.includes('nest') || lower.includes('api') || lower.includes('software engineer')) {
+      const raw = `${title} ${description}`;
+      const lower = raw.toLowerCase();
+      if (lower.includes('node') || lower.includes('backend') || lower.includes('nest') || lower.includes('api') || lower.includes('software engineer') || lower.includes('golang') || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(raw)) {
         let company = 'Global Tech';
         const parts = title.split(' – ');
         let cleanTitle = title;

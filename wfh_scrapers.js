@@ -77,6 +77,8 @@ async function fetchWorkingNomadsJobs() {
 
         const isBackend = cat.includes('development') && (
           titleLower.includes('node') ||
+          titleLower.includes('golang') ||
+          /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(title) ||
           titleLower.includes('backend') ||
           titleLower.includes('api') ||
           titleLower.includes('software') ||

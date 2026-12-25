@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check JavaScript syntax across all modules
+        run: |
+          for f in *.js chrome-autofill-extension/*.js; do
+            echo "Checking syntax: $f"
+            node -c "$f"
+          done
+
+      - name: Validate JSON data files
+        run: |
+          node -e "
+            const fs = require('fs');
+            for (const f of ['package.json', 'data/rag_knowledge.json', 'data/resume_profile.json', 'chrome-autofill-extension/manifest.json']) {
+              JSON.parse(fs.readFileSync(f, 'utf8'));
+              console.log('Valid JSON:', f);
+            }
+          "
+
+      - name: Run RAG matcher & PDF resume smoke tests
+        run: |
+          node -e "
+            const assert = require('assert');
+            const fs = require('fs');
+            const { matchJobWithRAG } = require('./rag_matcher');
+            const { getResumeProfile } = require('./resume_profile');
+            const { generateTailoredResume } = require('./resume_tailor');
+
+            (async () => {
+              const profile = getResumeProfile();
+
+              const nodeMatch = await matchJobWithRAG(
+                { title: 'Backend Engineer (Node.js / NestJS)', company: 'Acme', location: 'Remote', description: 'PostgreSQL Redis microservices' },
+                profile,
+                null
+              );
+              assert(nodeMatch.score >= 85, 'Expected Node.js role to match >= 85');
+
+              const goMatch = await matchJobWithRAG(
+                { title: 'Senior Golang Backend Developer', company: 'Acme', location: 'Remote', description: 'Go microservices PostgreSQL Redis' },
+                profile,
+                null
+              );
+              assert(goMatch.score >= 85, 'Expected Go role to match >= 85');
+
+              const falsePositive = await matchJobWithRAG(
+                { title: 'Marketing Coordinator (on the go)', company: 'Foo', location: 'Remote', description: 'Go to market campaigns' },
+                profile,
+                null
+              );
+              assert(falsePositive.score < 50, 'Expected non-tech \"go\" phrase to be rejected');
+
+              const pdfPath = await generateTailoredResume('CITestCo', ['Senior Golang Engineer']);
+              assert(fs.existsSync(pdfPath), 'Expected tailored PDF to be created');
+              fs.unlinkSync(pdfPath);
+
+              console.log('All smoke tests passed!');
+            })();
+          "

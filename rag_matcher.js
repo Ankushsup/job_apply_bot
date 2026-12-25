@@ -77,7 +77,11 @@ async function matchJobWithRAG(job, candidate, apiKey) {
 
   // ── 2. CORE STACK WHITELIST CHECK ───────────────────────────────────────────
   const hasNode = /\b(node|nodejs|node\.js|nest|nestjs|nest\.js|express|express\.js)\b/i.test(lowerText);
-  const hasGo = /\b(golang|go\s+developer|go\s+engineer|go\s+backend)\b/i.test(lowerText) || /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(fullText);
+  const titleTags = `${title} ${job.tags || ''}`;
+  const hasGo =
+    /\b(golang|go\s+(?:developer|engineer|backend|programming|microservices|services|api|apis|stack))\b/i.test(lowerText) ||
+    /(?:[,/(\[]\s*Go\s*[,/)\]]|\b(?:in|with|using)\s+Go\b)/.test(fullText) ||
+    /(?:^|[\s,/(;|])Go(?:$|[\s,)/.;|])/.test(titleTags);
   const hasTsOrJs = /\b(typescript|javascript)\b/i.test(lowerText);
   const hasBackendGeneral = /\b(backend|back-end|api|microservice|rest|database)\b/i.test(lowerText);
   const hasReactNative = /\b(react native)\b/i.test(lowerText);
